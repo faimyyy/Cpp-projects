@@ -74,5 +74,84 @@ void drawTree(vector<string>& buffer, int layerHeight, int layers, int maxWidth)
 }
 
 void printBuffer(const vector<string>& buffer, int frame) {
-
+	for (const string& line : buffer) {
+		for (char c : line) {
+			if (c == '*') cout << GREEN << '*' << RESET;
+			else if (c == 'o') cout << garlandColor(frame) << 'o' << RESET;
+			else if (c == '=') cout << YELLOW << '=' << RESET;
+			else if (c == '#') cout << "\033[38;5;94m#" << RESET;
+			else if (c == '_') cout << WHITE << '_' << RESET;
+			else cout << ' ';
+		}
+		cout << endl;
+	}
 }
+
+int main() {
+	setlocale(LC_ALL, "ru");
+	srand(time(0));
+
+	int layerHeight, layers;
+	cout << "Высота яруса: ";
+	cin >> layerHeight;
+	cout << "Количество ярусов: ";
+	cin >> layers;
+
+	int maxWidth = 2 * (layerHeight + layers - 1) - 1;
+	int treeHeight = 0;
+	for (int i = 0; i < layers; i++) treeHeight += layerHeight + i;
+	int screenHeight = treeHeight + 10;
+
+	int bufferWidth = maxWidth + 20;
+	int bufferHeight = screenHeight;
+
+	vector<string> treeBuffer(bufferHeight, string(bufferWidth, ' '));
+	drawTree(treeBuffer, layerHeight, layers, maxWidth);
+
+	vector<Snowflake> snow;
+	for (int i = 0; i < 120; i++)
+		snow.push_back({ rand() % bufferWidth, rand() % bufferHeight, 1 + rand() % 2 });
+
+	int frame = 0;
+	while (true) {
+		vector<string> frameBuffer = treeBuffer;
+		for (auto& s : snow) {
+			s.y += s.speed;
+			s.x += (frame % 2 == 0 ? 1 : -1);
+
+			if (s.x < 0) s.x = bufferWidth - 1;
+			if (s.x >= bufferWidth) s.x = 0;
+			if (s.y >= bufferHeight) s.y = 0;
+
+			if (s.y >= 0 && s.y < bufferHeight && s.x >= 0 && s.x < bufferWidth)
+				frameBuffer[s.y][s.x] = '*';
+		}
+
+		for (int row = 0; row < bufferHeight; row++) {
+			for (int col = 0; col < bufferWidth; col++) {
+				if (frameBuffer[row][col] == '*' && (row + col + frame) % 10 == 0)
+					frameBuffer[row][col] = 'o';
+			}
+		}
+
+		printBuffer(frameBuffer, frame);
+
+		this_thread::sleep_for(chrono::milliseconds(150));
+		frame++;
+
+		
+		cout << "\033[" << bufferHeight + 1 << "A"; 
+	}
+
+
+	
+	cout << "Happy new year and christmas!" << endl;
+	return 0;
+}
+
+//I have some bags with snow... it isnt working correctly (
+//Why I cant save thisssssss....
+
+
+
+//i m trying to save this
